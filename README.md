@@ -149,6 +149,21 @@ Just create an script in that folder with execution permission so that [run-part
 
 Please, as an example take a look in the script already present there that implements the `WEBHOOK_URL` functionality.
 
+### Heartbeat monitoring example
+
+The `WEBHOOK_PRE_BACKUP_URL`, `WEBHOOK_POST_BACKUP_URL` and `WEBHOOK_ERROR_URL` variables work with heartbeat monitoring services that use separate URLs for start, success and failure. For example, with [Watchgoose](https://watchgoose.com/docs/):
+
+```yaml
+        environment:
+            # ... other variables
+            - WEBHOOK_PRE_BACKUP_URL=https://watchgoose.com/ping/your-check-uuid/start
+            - WEBHOOK_POST_BACKUP_URL=https://watchgoose.com/ping/your-check-uuid
+            - WEBHOOK_ERROR_URL=https://watchgoose.com/ping/your-check-uuid/fail
+            - WEBHOOK_EXTRA_ARGS=-sS -o /dev/null
+```
+
+The service then alerts you when a backup fails, and also when a scheduled backup does not run or does not finish (for example, when the container is stopped or the configuration is invalid). Use these variables instead of `WEBHOOK_URL`, which calls the same URL on success and on error. `WEBHOOK_EXTRA_ARGS=-sS -o /dev/null` is optional and only keeps the curl progress output out of the logs.
+
 ### Manual Backups
 
 By default this container makes daily backups, but you can start a manual backup by running `/backup.sh`.
